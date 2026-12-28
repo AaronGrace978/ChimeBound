@@ -1,0 +1,134 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Chimebound • The Last Toller</title>
+<style>
+*{box-sizing:border-box;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:#ffe7af;background:#02090e;font:15px monospace;display:flex;align-items:center;justify-content:center;height:100dvh;overflow:hidden}
+main{display:grid;justify-items:center;gap:6px}canvas{width:min(100vw,calc((100dvh - 46px)*1.5));image-rendering:pixelated;display:block;aspect-ratio:1.5;cursor:pointer}
+footer{height:36px;display:flex;gap:8px;align-items:center;justify-content:center}
+button,label,a{color:inherit;font:inherit;cursor:pointer;border:1px solid #795d3e;background:#061a23;padding:6px 10px;text-decoration:none;border-radius:4px}
+button:hover,label:hover,a:hover,.on{background:#104452;color:white;border-color:#faaf5a}
+#keys{font-size:13px;color:#97cabc;margin-right:1vw}
+dialog{background:#061925;border:2px solid #d39042;color:#f3e3c5;max-width:min(94vw,580px);padding:20px;max-height:95dvh;overflow:auto;touch-action:pan-y}
+dialog *{touch-action:pan-y}
+dialog::backdrop{background:#000c}h2{margin:0;color:#ffce6d}p{line-height:1.5;margin:14px 0}table{width:100%;line-height:1.55}td:first-child{color:#81ebda}#touch{display:none}
+nav{display:flex;gap:6px;flex-wrap:wrap}small{color:#a0c1b8}
+@media (max-width:1050px){#keys{display:none}}
+@media (max-width:620px){footer button{font-size:12px;padding:6px}footer{gap:5px}}
+@media (pointer:coarse){
+ #touch{display:block;position:absolute;inset:0;pointer-events:none}
+ #touch button{position:absolute;width:11vmin;height:11vmin;padding:0;border-radius:50%;font-size:4vmin;pointer-events:auto;box-shadow:0 3px #01070c;opacity:.92}
+ #touch button[data-bit="8"],#touch button[data-bit="4"]{font-size:2.5vmin;width:15vmin;height:7vmin;border-radius:25px}
+ @media(orientation:portrait){main{align-self:start;margin-top:2dvh}canvas{width:100vw}#touch{top:calc(68vw + 56px);height:calc(96dvh - 68vw - 56px)}#touch button{width:15vmin;height:15vmin}}
+ @media(orientation:landscape){canvas{width:min(80vw,calc((100dvh - 42px)*1.5))}#touch button{width:12vmin;height:12vmin;opacity:.78}}
+}
+</style>
+<main><canvas aria-label="Chimebound on Game Boy Advance" width="240" height="160" id="game"></canvas>
+<footer><span id="keys">← ↑ ↓ → Move &nbsp; Z Jump &nbsp; X Ring &nbsp; C Dash &nbsp; Enter Start</span><button id="listen">♫ Play theme</button><button id="help">Controls</button><button id="expand">Fullscreen</button></footer></main>
+<section id="touch"></section>
+<dialog id="book"><h2>Chimebound</h2>
+<p>Follow Vesper east. Ring the little bells to recover eight memories. Press Up at a shrine to save and refill your Resonance.</p>
+<table><tr><td>Arrows / WASD</td><td>D-pad · Up to interact</td></tr>
+<tr><td>Z / Space</td><td>A · Jump / advance dialogue</td></tr>
+<tr><td>X</td><td>B · Ring, hold to charge / back</td></tr>
+<tr><td>C / Shift</td><td>R · Dash once learned</td></tr>
+<tr><td>V</td><td>L · Shield once learned</td></tr>
+<tr><td>Down</td><td>Slam in air once learned</td></tr>
+<tr><td>Enter / Esc</td><td>Start · Map / skip story</td></tr>
+<tr><td>Tab / J</td><td>Select · Bell journal</td></tr>
+<tr><td>Map →</td><td>Journal, items, Vesper's hints</td></tr></table>
+<p><small>One save slot in this browser. Export your progress as a 32 KB SRAM save for the GBA version. Import replaces this browser's slot.</small></p>
+<nav><a id="export" download="Chimebound.sav">Export save</a><label>Import save<input id="import" type="file" hidden accept=".sav,.srm"></label><button id="done">Return</button></nav><p id="msg"></p></dialog>
+<audio id="theme" loop preload="auto" src="data:audio/mp4;base64,@music@"></audio>
+<script>
+const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),theme=$('theme'),book=$('book'),key='Chimebound-GBA-v1';
+let ac,muted=false,unlocked=false,pad=0,held=0,queued=0,frozen=false,saving=true,oldSave=-1,playingTitle=true,sourceURL;
+function sound(ch,pitch,volume,len){
+ if(muted||!ac||!volume||ac.state!=='running')return;
+ let node,g=ac.createGain(),t=ac.currentTime;
+ if(ch===3){
+ node=ac.createBufferSource();let b=ac.createBuffer(1,Math.floor(ac.sampleRate*.24),ac.sampleRate),v=b.getChannelData(0);
+ for(let i=0;i<v.length;i++)v[i]=Math.random()-.5;
+ node.buffer=b
+ }else{
+ node=ac.createOscillator();node.type=ch===2?'triangle':'square';
+ node.frequency.value=(ch===2?65536:131072)/(2048-pitch)
+ }
+ let d=len>12?.43:.18;g.gain.setValueAtTime(volume*.009,t);
+ g.gain.exponentialRampToValueAtTime(.0001,t+d);node.connect(g).connect(ac.destination);node.start(t);node.stop(t+d)
+}
+const e=new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.from(atob('@wasm@'),c=>c.charCodeAt(0))),{env:{sound}}).exports;
+const slot=new Uint8Array(e.memory.buffer,e.battery(),512);
+try{const raw=localStorage.getItem(key);if(raw)slot.set(Uint8Array.from(atob(raw),c=>c.charCodeAt(0)))}catch{saving=false}
+e.initGame();
+function persist(){
+ if(oldSave===e.inspect(17))return;oldSave=e.inspect(17);
+ try{localStorage.setItem(key,btoa(String.fromCharCode(...slot)))}catch{saving=false;$('help').textContent='Export save'}
+}
+function buttonText(){$('listen').textContent=muted?'Sound off':playingTitle&&theme.paused?'♫ Play theme':'♫ Sound on'}
+function wake(){
+ if(!ac&&window.AudioContext)ac=new AudioContext();if(ac?.state==='suspended')ac.resume();unlocked=true;
+ if(playingTitle&&theme.paused&&!muted&&!book.open&&!document.hidden)theme.play().then(buttonText).catch(buttonText);
+ buttonText();
+}
+function press(b){queued|=b;held|=b}
+function release(b){held&=~b}
+const layout={ArrowRight:16,ArrowLeft:32,ArrowUp:64,ArrowDown:128,KeyW:64,KeyS:128,KeyA:32,KeyD:16,KeyX:2,KeyZ:1,Space:1,KeyC:256,ShiftLeft:256,ShiftRight:256,KeyV:512,Enter:8,Escape:8,Tab:4,KeyJ:4};
+window.onkeydown=k=>{
+ if(book.open||k.ctrlKey||k.metaKey)return;
+ let b=layout[k.code];if(!b)return;k.preventDefault();if(k.repeat)return;
+ wake();press(b)
+};
+window.onkeyup=k=>release(layout[k.code]||0);
+window.onblur=()=>{held=queued=0;frozen=true;theme.pause();ac?.suspend();buttonText()};
+window.onfocus=()=>{frozen=false;if(unlocked)wake()};
+$('listen').onclick=()=>{if(playingTitle&&theme.paused&&!muted){wake();return}muted=!muted;if(muted)theme.pause();wake()};
+$('expand').onclick=async()=>{wake();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('expand').textContent='Unavailable'}};
+canvas.onclick=()=>{wake();let m=e.inspect(0);if([0,1,2,4,10,11,12].includes(m))queued|=m===2&&e.inspect(18)===5?2:1};
+$('help').onclick=()=>{held=queued=0;book.showModal();theme.pause();if(sourceURL)URL.revokeObjectURL(sourceURL);
+ const sav=new Uint8Array(32768);sav.fill(255);sav.set(slot);
+ $('export').href=sourceURL=URL.createObjectURL(new Blob([sav],{type:'application/octet-stream'}));
+ if(!saving)$('msg').textContent='Storage blocked. Export to keep your progress.'};
+$('done').onclick=()=>book.close();book.onclose=wake;
+$('import').onchange=async ev=>{
+ let file=ev.target.files[0];if(!file)return;
+ const arr=new Uint8Array(await file.arrayBuffer());
+ function valid(o){
+ let v=new DataView(arr.buffer),t=0x415324;
+ if(v.getUint32(o,true)!==0x43484232)return false;
+ for(let i=o;i<o+44;i++)t=(t*33)^arr[i];
+ return (t>>>0)===v.getUint32(o+44,true)
+ }
+ if(arr.length<512||!(valid(0)||valid(128))){$('msg').textContent='No valid Chimebound save found.';return}
+ if(!confirm('Replace this save and return to the title screen?'))return;
+ slot.set(arr.subarray(0,512));oldSave=-1;persist();location.reload()
+};
+for(let [b,name,x,y] of [[32,'◀',2,57],[16,'▶',25,57],[64,'▲',13.5,42],[128,'▼',13.5,72],[2,'B',-21,62],[1,'A',-4,47],[256,'R',-5,12],[512,'L',5,12],[8,'START',-3,83],[4,'SELECT',3,83]]){
+ const el=document.createElement('button');el.dataset.bit=b;el.textContent=name;
+ el.style[x<0?'right':'left']=Math.abs(x)+'vmin';el.style.top=y+'%';
+ el.onpointerdown=ev=>{el.setPointerCapture(ev.pointerId);wake();press(b);el.className='on'};
+ el.onlostpointercapture=()=>{release(b);el.className=''};$('touch').append(el)
+}
+function readPad(){
+ const g=navigator.getGamepads?.()[0];if(!g)return 0;
+ let b=0;[1,2,2,1,512,256,512,256,4,8,0,0,64,128,32,16].forEach((bit,i)=>{if(g.buttons[i]?.pressed)b|=bit});
+ if(g.axes[0]>.45)b|=16;if(g.axes[0]<-.45)b|=32;if(g.axes[1]>.45)b|=128;if(g.axes[1]<-.45)b|=64;return b
+}
+let last=0,debt=0;
+function draw(keys){
+ const ptr=e.step(keys);
+ ctx.putImageData(new ImageData(new Uint8ClampedArray(e.memory.buffer,ptr,153600),240,160),0,0);
+ const title=e.inspect(0)<2;
+ if(title!==playingTitle){playingTitle=title;if(!title){theme.pause();theme.currentTime=0}else if(unlocked)wake();buttonText()}
+ persist()
+}
+function run(now){
+ let d=Math.min(75,now-last);last=now;
+ if(!document.hidden&&!frozen&&!book.open){
+ debt+=d;let gp=readPad();
+ if(gp&&!unlocked)wake();
+ while(debt>=16.7427){draw(held|queued|gp);queued=0;debt-=16.7427}
+ }requestAnimationFrame(run)
+}
+draw(0);requestAnimationFrame(run);
+theme.play().then(()=>{unlocked=true;buttonText()}).catch(buttonText);
+</script></html>

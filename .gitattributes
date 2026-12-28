@@ -1,0 +1,6 @@
+*.gba binary
+*.png binary
+*.m4a binary
+*.mp4 binary
+Chimebound.html -text linguist-generated=true
+*.sh text eol=lf

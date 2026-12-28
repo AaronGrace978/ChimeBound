@@ -1,0 +1,76 @@
+CHIMEBOUND
+GAME BOY ADVANCE STYLE METROIDVANIA
+DESIGN SCRIPT AND NARRATIVE DOCUMENT
+
+LOGLINE
+You are the last Toller. The Silence swallowed the city of Underbell centuries ago. The Great Chimes stopped ringing. You wake with a cracked bell in your hand and a gray fog eating your memories. Ring the eight Chimes, restore sound to the world, and do not let the Hollow King take the final note.
+PLATFORM AND FEEL
+GBA resolution 240 by 160. Pixel art. Chiptune music with four channels. Tight platforming. Secret walls. Big boss doors. Map gating by ability. One save file. Battery-backed or password style.
+PROTAGONIST
+Name: The Toller. You choose or stay nameless.
+Appearance: Small figure in a bronze bell-keeper uniform, red scarf, cracked bell chained to the wrist.
+Voice: Silent protagonist. Vesper does the talking. Your actions ring the story.
+
+KEY CHARACTER
+Vesper, ghost of the Head Toller. She appears as a floating bell with a face. She remembers everything. She guides you. She is sad but kind. She tells you about the Silence and the Hollow King.
+WORLD REGIONS
+1. THE UNDERBELL. Starting area. Bronze pipes, glowing moss, broken balconies. Hub feel. You learn to move and ring your bell here.
+2. THE PIPEWORKS. Steam vents, rusted gears, vertical shafts. High platforming. First boss door.
+3. THE MYCELIUM VAULT. Giant fungi, bioluminescent spores, poison puddles. Bouncy platforms. Hidden walls behind mushroom caps.
+4. THE CLOCKTOWER ATRIUM. Frozen gears, moving platforms, time-based puzzles. Pendulums that swing and kill.
+5. THE SURFACE RUINS. What is left above ground. Cracked stone, wind, open sky. Final area. The Hollow King waits here.
+
+ABILITIES AND GATING
+These are the Metroidvania keys. Each one opens the map.
+
+RESONANT DASH. Dash forward through cracked walls and thin enemies. Found in The Underbell. Tutorial gate.
+ECHO JUMP. Double jump off a soundwave created by ringing your bell. Found in The Pipeworks. Reaches high ledges.
+BELL SHIELD. Hold up your bell to block sonic projectiles and reflect them. Found in The Mycelium Vault. Needed for boss patterns.
+SUBSONIC SLAM. Ground pound that breaks crystal floors and stuns ground enemies. Found in The Clocktower Atrium. Opens lower paths.
+FINAL CHIME. Screen-clearing sonic burst. Story-only. Used at the end. The old tales say it un-makes the ringer, but there is another way.
+
+COLLECTIBLES
+EIGHT LITTLE BELLS. Hidden across the map. If you collect all eight, you can ring them in a chorus instead of using the Final Chime alone. This is the good ending. The world does not go back to how it was. It becomes something new. Loud. Alive.
+HUD BELL COUNTER. Top right shows 0 slash 8. From your screenshot.
+
+ENEMIES
+MUTES. Gray fog creatures. Touch drains a small amount of health. Weak to bell ring.
+PIPE WRAITHS. Steam-based enemies in The Pipeworks. Dash through them.
+SPORE DRONES. Floating fungi in The Vault. Explode on contact. Shield reflects their spores.
+CLOCKWORK SENTRIES. Patrolling guards in The Atrium. Slam breaks their shields.
+
+BOSSES
+THE RUST CHOIR. Pipeworks. A group of three linked bells that scream in patterns. Dodge, dash, ring between the notes.
+SPORE MATRIARCH. Mycelium Vault. Giant mushroom boss. Poison clouds, bouncing caps. Use Echo Jump to reach her weak spot.
+PENDULUM WARDEN. Clocktower Atrium. A massive clockwork figure with a swinging bell. Time your Subsonic Slam when the pendulum pauses.
+THE HOLLOW KING. Surface Ruins. Final boss. He swallowed the last Chime. He is silent and immortal. Phase one: dodge sonic waves. Phase two: he steals your sound. Phase three: if you have eight little bells, you ring the chorus. If not, you must choose the Final Chime and sacrifice yourself. The world is saved but you are gone. With the chorus, you survive and the world is reborn.
+HUD AND UI
+Top left: Bell icon. Red health bar. Blue Resonance bar below it. Resonance fuels special bell attacks and refills when you ring your bell at safe points.
+Top right: Collectible counter. 0 slash 8.
+Center screen: Tutorial text. Example: Dash through the wall.
+Pause menu: Map, Bell Journal, Vesper hints, Items.
+
+CONTROLS GBA STYLE
+D-Pad: Move. Hold down to look down or drop through thin platforms.
+A: Jump. Press again in air for Echo Jump after unlock.
+B: Ring bell attack. Hold for charged ring. Dash after unlock.
+L: Bell Shield after unlock.
+R: Cycle Resonance items or Vesper hint.
+Start: Menu and map.
+Select: Bell Journal.
+
+SAVE SYSTEM
+Save at Bell Shrines. One save slot. Password option for authentic GBA feel if we want to go old school.
+
+AUDIO DIRECTION
+Chiptune. Four channels. Areas start silent. As you ring each Great Chime, instruments return to that region's theme. The Surface Ruins should feel windy and empty until the end. Boss music is fast and urgent. Vesper's theme is a lonely bell melody.
+ART DIRECTION
+GBA color palette. Parallax background layers. Bronze, teal, moss green, rust orange. The Silence is gray fog that eats color. When you ring a Chime, color floods back into the region. Big sprites for bosses. Small, readable player sprite.
+NARRATIVE BEATS
+PROLOGUE. You wake in The Underbell. Your bell is cracked. Vesper appears. She says the Silence came when the last Chime was never rung. You are the last Toller.
+ACT ONE. Explore The Underbell. Find Resonant Dash. Ring the first Great Chime. Color returns. Vesper tells you about the Hollow King.
+ACT TWO. Travel through Pipeworks, Mycelium Vault, Clocktower Atrium. Gain Echo Jump, Bell Shield, Subsonic Slam. Ring three more Chimes. Learn that the Hollow King is not a monster. He was a Toller too. He chose silence to stop the pain.
+ACT THREE. Surface Ruins. The Hollow King waits. Collect the eight little bells or face the choice. Ring the chorus or sacrifice yourself.
+EPILOGUE. If chorus: The world is loud again. Not the same. Alive. You and Vesper walk into the sunrise. If sacrifice: The world is saved. The Silence breaks. But you are gone. Vesper rings your bell every year.
+TONE
+Melancholy but hopeful. Quiet moments. Big boss music. The player should feel small in a big quiet world, then powerful when the bell rings.
